@@ -1,6 +1,6 @@
 hl.monitor({
     output   = "",
-    mode     = "1920x1080@74.97Hz",
+    mode     = "preferred",
     position = "auto",
     scale    = "auto",
 })
