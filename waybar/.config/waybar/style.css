@@ -45,7 +45,8 @@ button {
 }
 
 #bluetooth,
-#network {
+#network,
+#custom-battery {
   padding: 0px 10px;
 }
 

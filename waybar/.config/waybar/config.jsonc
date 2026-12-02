@@ -6,6 +6,7 @@
     "modules-center": [
     ],
     "modules-right": [
+        "custom/battery",
         "network",
         "bluetooth",
         "clock"
@@ -51,6 +52,16 @@
         },
         "actions": {
             "on-click": "mode"
+        }
+    },
+    "custom/battery": {
+        "exec": "battery-aggregator-waybar",
+        "return-type": "json",
+        "interval": 2,
+        "format": "{percentage}% {icon}",
+        "format-icons": {
+            "default": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+            "charging": ["󰂎󱐋", "󰁺󱐋", "󰁻󱐋", "󰁼󱐋", "󰁽󱐋", "󰁾󱐋", "󰁿󱐋", "󰂀󱐋", "󰂁󱐋", "󰂂󱐋", "󰁹󱐋"]
         }
     }
 }

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+if [[ ! -d /sys/class/power_supply/BAT0 || ! -d /sys/class/power_supply/BAT1 ]]; then
+    exit 1
+fi
+
+bat0_energy_now=$(cat /sys/class/power_supply/BAT0/energy_now)
+bat0_energy_full=$(cat /sys/class/power_supply/BAT0/energy_full)
+bat0_status=$(cat /sys/class/power_supply/BAT0/status)
+
+bat1_energy_now=$(cat /sys/class/power_supply/BAT1/energy_now)
+bat1_energy_full=$(cat /sys/class/power_supply/BAT1/energy_full)
+bat1_status=$(cat /sys/class/power_supply/BAT1/status)
+
+bat_percentage=$((((bat0_energy_now + bat1_energy_now) * 100) / (bat0_energy_full + bat1_energy_full)))
+bat_status=$( [[ $bat0_status == "Charging" || $bat1_status == "Charging" ]] && echo "charging" || echo "" )
+
+echo "{
+    \"percentage\": $bat_percentage,
+    \"alt\": \"$bat_status\"
+}" | jq -c
