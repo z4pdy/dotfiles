@@ -1,21 +1,30 @@
 #!/usr/bin/env bash
 
-if [[ ! -d /sys/class/power_supply/BAT0 || ! -d /sys/class/power_supply/BAT1 ]]; then
+INTERNAL="BAT0"
+EXTERNAL="BAT1"
+
+if [[ ! -d /sys/class/power_supply/"$INTERNAL" || ! -d /sys/class/power_supply/"$EXTERNAL" ]]; then
     exit 1
 fi
 
-bat0_energy_now=$(cat /sys/class/power_supply/BAT0/energy_now)
-bat0_energy_full=$(cat /sys/class/power_supply/BAT0/energy_full)
-bat0_status=$(cat /sys/class/power_supply/BAT0/status)
+internal_bat_energy_now=$(cat /sys/class/power_supply/"$INTERNAL"/energy_now)
+internal_bat_energy_full=$(cat /sys/class/power_supply/"$INTERNAL"/energy_full)
+internal_bat_status=$(cat /sys/class/power_supply/"$INTERNAL"/status)
+internal_bat_percentage=$(((internal_bat_energy_now * 100) / internal_bat_energy_full))
 
-bat1_energy_now=$(cat /sys/class/power_supply/BAT1/energy_now)
-bat1_energy_full=$(cat /sys/class/power_supply/BAT1/energy_full)
-bat1_status=$(cat /sys/class/power_supply/BAT1/status)
+external_bat_energy_now=$(cat /sys/class/power_supply/"$EXTERNAL"/energy_now)
+external_bat_energy_full=$(cat /sys/class/power_supply/"$EXTERNAL"/energy_full)
+external_bat_status=$(cat /sys/class/power_supply/"$EXTERNAL"/status)
+external_bat_percentage=$(((external_bat_energy_now * 100) / external_bat_energy_full))
 
-bat_percentage=$((((bat0_energy_now + bat1_energy_now) * 100) / (bat0_energy_full + bat1_energy_full)))
-bat_status=$( [[ $bat0_status == "Charging" || $bat1_status == "Charging" ]] && echo "charging" || echo "" )
+bat_percentage=$((((internal_bat_energy_now + external_bat_energy_now) * 100) / (internal_bat_energy_full + external_bat_energy_full)))
+bat_status=$( [[ $internal_bat_status == "Charging" || $external_bat_status == "Charging" ]] && echo "charging" || echo "" )
+
+
+details="Internal battery:\t${internal_bat_percentage}%\nExternal battery:\t${external_bat_percentage}%"
 
 echo "{
     \"percentage\": $bat_percentage,
-    \"alt\": \"$bat_status\"
+    \"alt\": \"$bat_status\",
+    \"tooltip\": \"$details\"
 }" | jq -c
