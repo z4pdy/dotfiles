@@ -39,7 +39,7 @@
         "format": "{:%H:%M  %d-%m-%Y}",
         "tooltip-format": "<tt>{calendar}</tt>",
         "calendar": {
-            "first-day-of-week": 2,
+            "first-day-of-week": 1,
             "iso8601": true,
             "mode" : "month",
             "mode-mon-col" : 3,
