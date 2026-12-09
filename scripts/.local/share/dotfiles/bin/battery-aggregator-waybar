@@ -20,8 +20,7 @@ external_bat_percentage=$(((external_bat_energy_now * 100) / external_bat_energy
 bat_percentage=$((((internal_bat_energy_now + external_bat_energy_now) * 100) / (internal_bat_energy_full + external_bat_energy_full)))
 bat_status=$( [[ $internal_bat_status == "Charging" || $external_bat_status == "Charging" ]] && echo "charging" || echo "" )
 
-
-details="Internal battery:\t${internal_bat_percentage}%\nExternal battery:\t${external_bat_percentage}%"
+details="Internal battery:\t${internal_bat_percentage}%\t${internal_bat_status}\nExternal battery:\t${external_bat_percentage}%\t${external_bat_status}"
 
 echo "{
     \"percentage\": $bat_percentage,
