@@ -1,8 +1,8 @@
 hl.config({
     general = {
-        extend_border_grab_area = 1,
-        gaps_in  = 1,
-        gaps_out = 1,
+        extend_border_grab_area = 10,
+        gaps_in  = 2,
+        gaps_out = 2,
         border_size = 1,
         col = {
             active_border = "rgba(999999aa)",
@@ -60,5 +60,11 @@ hl.config({
         force_default_wallpaper = 1,
         disable_hyprland_logo   = true,
         disable_splash_rendering = true
+    },
+})
+
+hl.config({
+    xwayland = {
+        force_zero_scaling = true,
     },
 })
