@@ -3,24 +3,48 @@
 INTERNAL="BAT0"
 EXTERNAL="BAT1"
 
-if [[ ! -d /sys/class/power_supply/"$INTERNAL" || ! -d /sys/class/power_supply/"$EXTERNAL" ]]; then
-    exit 1
+internal_exists=0
+external_exists=0
+
+[[ -d /sys/class/power_supply/"$INTERNAL" ]] && internal_exists=1
+[[ -d /sys/class/power_supply/"$EXTERNAL" ]] && external_exists=1
+
+[[ $internal_exists == 0 && $external_exists == 0 ]] && exit 0
+
+bat_energy_now=0
+bat_energy_full=0
+bat_status=""
+details=""
+
+if [[ $internal_exists == 1 ]]; then
+    internal_bat_energy_now=$(cat /sys/class/power_supply/"$INTERNAL"/energy_now)
+    bat_energy_now=$((bat_energy_now + internal_bat_energy_now))
+
+    internal_bat_energy_full=$(cat /sys/class/power_supply/"$INTERNAL"/energy_full)
+    bat_energy_full=$((bat_energy_full + internal_bat_energy_full))
+
+    internal_bat_status=$(cat /sys/class/power_supply/"$INTERNAL"/status)
+    internal_bat_percentage=$(((internal_bat_energy_now * 100) / internal_bat_energy_full))
+    details+="Internal battery:\t${internal_bat_percentage}%\t${internal_bat_status}"
+
+    [[ $internal_bat_status == "Charging" ]] && bat_status="charging"
 fi
 
-internal_bat_energy_now=$(cat /sys/class/power_supply/"$INTERNAL"/energy_now)
-internal_bat_energy_full=$(cat /sys/class/power_supply/"$INTERNAL"/energy_full)
-internal_bat_status=$(cat /sys/class/power_supply/"$INTERNAL"/status)
-internal_bat_percentage=$(((internal_bat_energy_now * 100) / internal_bat_energy_full))
+if [[ $external_exists == 1 ]]; then
+    external_bat_energy_now=$(cat /sys/class/power_supply/"$EXTERNAL"/energy_now)
+    bat_energy_now=$((bat_energy_now + external_bat_energy_now))
 
-external_bat_energy_now=$(cat /sys/class/power_supply/"$EXTERNAL"/energy_now)
-external_bat_energy_full=$(cat /sys/class/power_supply/"$EXTERNAL"/energy_full)
-external_bat_status=$(cat /sys/class/power_supply/"$EXTERNAL"/status)
-external_bat_percentage=$(((external_bat_energy_now * 100) / external_bat_energy_full))
+    external_bat_energy_full=$(cat /sys/class/power_supply/"$EXTERNAL"/energy_full)
+    bat_energy_full=$((bat_energy_full + external_bat_energy_full))
 
-bat_percentage=$((((internal_bat_energy_now + external_bat_energy_now) * 100) / (internal_bat_energy_full + external_bat_energy_full)))
-bat_status=$( [[ $internal_bat_status == "Charging" || $external_bat_status == "Charging" ]] && echo "charging" || echo "" )
+    external_bat_status=$(cat /sys/class/power_supply/"$EXTERNAL"/status)
+    external_bat_percentage=$(((external_bat_energy_now * 100) / external_bat_energy_full))
+    details+="\nExternal battery:\t${external_bat_percentage}%\t${external_bat_status}"
 
-details="Internal battery:\t${internal_bat_percentage}%\t${internal_bat_status}\nExternal battery:\t${external_bat_percentage}%\t${external_bat_status}"
+    [[ $external_bat_status == "Charging" ]] && bat_status="charging"
+fi
+
+bat_percentage=$(((bat_energy_now * 100) / bat_energy_full))
 
 echo "{
     \"percentage\": $bat_percentage,
